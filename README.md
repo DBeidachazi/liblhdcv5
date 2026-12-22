@@ -32,9 +32,9 @@ the calling process.
 | Linux version | AOSP Bluetooth release | Commit |
 | --- | --- | --- |
 | 0.1.0–0.1.1 | android-17.0.0_r1 | c77db469de80f86660bc053bec4dee0c5d4b947c |
-| 0.1.2 | android-17.0.0_r2 | 7b79fed755a8431b61c86e899833e188a9999aba |
+| 0.2 | android-17.0.0_r2 | 7b79fed755a8431b61c86e899833e188a9999aba |
 
-From 0.1.2, `aosp/` mirrors the complete
+From 0.2, `aosp/` mirrors the complete
 [upstream codec directory](https://android.googlesource.com/platform/packages/modules/Bluetooth/+/android-17.0.0_r2/system/audio/codecs/lhdcv5/).
 The root Cargo manifest builds its Rust library as a static archive.
 Make generates C/C++ guards and a strict C prototype in build/include.
@@ -57,7 +57,7 @@ Keep the checksum in a subsequent commit to avoid a circular dependency.
 If you apply a patch or rebase, recompute the checksum for your actual tag.
 
 ```sh
-git archive --format=tar v0.1.2 | b2sum
+git archive --format=tar v0.2 | b2sum
 # Update pkgver, pkgrel and b2sums in PKGBUILD.
 makepkg --printsrcinfo > .SRCINFO
 makepkg --verifysource

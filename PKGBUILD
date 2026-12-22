@@ -1,7 +1,7 @@
 # Maintainer: DBeidachazi
 
 pkgname=liblhdcv5
-pkgver=0.1.2
+pkgver=0.2
 pkgrel=1
 pkgdesc="LHDC v5 Bluetooth encoder library"
 url="https://github.com/DBeidachazi/liblhdcv5"
