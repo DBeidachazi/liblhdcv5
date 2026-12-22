@@ -11,7 +11,7 @@ depends=(glibc libgcc)
 makedepends=(git rust)
 provides=(liblhdcv5.so)
 source=("git+$url#tag=v$pkgver")
-b2sums=('fd7755d314cb5452cc1a19fea974630e98705b54385a4f7a3d09be1402bd43ed0b24c0cd641283b36b8bc8e28571e995eb08de2bce0e7290c011d814e5644131')
+b2sums=('e463ecbffbcfdf90a0b6ed5eb76aeff197fd23369bb9ca04fa1b9d39909c10c0a026db3ee7f140eed19b8a8a52f0354fd51ac76014048f4c6a3fc286b777103e')
 
 prepare() {
   cd "$pkgname"
