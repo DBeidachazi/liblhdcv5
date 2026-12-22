@@ -1,0 +1,63 @@
+name: Linux
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify AOSP and dependency notices
+        run: |
+          test "$(git rev-parse HEAD:aosp)" = 0013fe63e3fbe195fdc74baa911a8610817782b8
+          cargo fetch --locked
+          for target in x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu; do
+            python3 tools/notices.py --target "$target" --output "$RUNNER_TEMP/$target"
+            diff -ru licenses "$RUNNER_TEMP/$target"
+          done
+      - name: Build and test offline
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/cargo-target
+          CARGO_NET_OFFLINE: "true"
+        run: |
+          make -j2 CARGOFLAGS=--frozen
+          make check CARGOFLAGS=--frozen
+          git diff --exit-code -- aosp Cargo.lock
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - run: pacman -Syu --noconfirm --needed git rust namcap
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check metadata and prepare an unprivileged build
+        shell: bash
+        run: |
+          useradd -m builder
+          install -o builder -m644 PKGBUILD .SRCINFO /home/builder/
+          cd /home/builder
+          runuser -u builder -- makepkg --printsrcinfo | diff -u .SRCINFO -
+      - name: Verify published sources on the default branch
+        if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+        run: |
+          cd /home/builder
+          runuser -u builder -- mkdir published
+          runuser -u builder -- env SRCDEST=/home/builder/published makepkg --verifysource
+      - name: Build and lint the current checkout
+        shell: bash
+        run: |
+          git -c safe.directory="$PWD" bundle create /home/builder/checkout.bundle HEAD
+          cd /home/builder
+          runuser -u builder -- git clone --bare checkout.bundle snapshot
+          checksum=$(runuser -u builder -- git -C snapshot archive HEAD | b2sum | cut -d' ' -f1)
+          # The CI checkout can include changes newer than the published tag.
+          sed -i "s|^source=.*|source=(liblhdcv5::git+file:///home/builder/snapshot#commit=$GITHUB_SHA)|;s/^b2sums=.*/b2sums=('$checksum')/" PKGBUILD
+          runuser -u builder -- makepkg --noconfirm
+          runuser -u builder -- namcap PKGBUILD liblhdcv5-[0-9]*.pkg.tar.zst | tee lint.log
+          if grep -E ' [EW]: ' lint.log; then exit 1; fi

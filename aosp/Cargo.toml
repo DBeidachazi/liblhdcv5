@@ -14,7 +14,7 @@ tracing-subscriber = { version = "0.3.19", features = ["fmt"] }
 zerocopy = { version = "0.8.14", features = ["derive"] }
 
 [lib]
-crate-type = ["staticlib"]
+crate-type = ["rlib", "cdylib"]
 
 [[bin]]
 name = "simulator"
@@ -25,4 +25,7 @@ opt-level = 0
 
 [profile.release]
 overflow-checks = false
-opt-level = 3
+opt-level = 0
+
+[build]
+rustflags = ["-C", "target-feature=-fma"]
