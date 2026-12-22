@@ -2,6 +2,7 @@ PREFIX ?= /usr
 LIBDIR ?= $(PREFIX)/lib
 INCLUDEDIR ?= $(PREFIX)/include
 PKGCONFIGDIR ?= $(LIBDIR)/pkgconfig
+DOCDIR ?= $(PREFIX)/share/doc/liblhdcv5
 VERSION ?= 0.1.2
 SOVERSION ?= 0
 BUILD_DIR ?= build
@@ -100,6 +101,7 @@ endif
 	install -Dm644 $(BUILD_DIR)/include/lhdcv5BT.h "$(DESTDIR)$(INCLUDEDIR)/lhdcv5/lhdcv5BT.h"
 	install -Dm644 $(BUILD_DIR)/include/lhdcv5_api.h "$(DESTDIR)$(INCLUDEDIR)/lhdcv5/lhdcv5_api.h"
 	install -Dm644 $(BUILD_DIR)/lhdcv5.pc "$(DESTDIR)$(PKGCONFIGDIR)/lhdcv5.pc"
+	install -Dm644 README.md "$(DESTDIR)$(DOCDIR)/README.md"
 
 	install -Dm644 -t "$(DESTDIR)$(PREFIX)/share/licenses/liblhdcv5" LICENSE-APACHE licenses/LICENSE-* licenses/RUST-NOTICES
 
@@ -113,4 +115,4 @@ strip: all
 
 clean:
 	rm -rf $(BUILD_DIR)
-	$(CARGO) clean --package lhdcv5 $(RUST_TARGET_ARG)
+	$(CARGO) clean $(RUST_TARGET_ARG)

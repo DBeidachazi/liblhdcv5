@@ -6,6 +6,7 @@ unset PKG_CONFIG_PATH
 export LD_LIBRARY_PATH="$1$2"
 lib="$LD_LIBRARY_PATH/liblhdcv5.so"
 test "$(pkg-config --modversion lhdcv5)" = "$3"
+test -f "$1/usr/share/doc/liblhdcv5/README.md"
 readelf -d "$lib" | grep -F "Library soname: [liblhdcv5.so.$4]"
 nm -D --defined-only "$lib" | grep ' T lhdcv5BT_encode$'
 ${CC:-cc} -Wall -Werror tests/smoke.c $(pkg-config --cflags --libs lhdcv5) -o "$1/smoke"
