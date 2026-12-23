@@ -52,12 +52,17 @@ jobs:
       - name: Build and lint the current checkout
         shell: bash
         run: |
+          sed -i 's/^#ja_JP\.UTF-8 /ja_JP.UTF-8 /' /etc/locale.gen
+          locale-gen
+          soname_line=$(env -u LC_ALL -u LC_MESSAGES -u LANGUAGE LANG=ja_JP.UTF-8 readelf -d /usr/lib/libc.so.6 | grep '(SONAME)')
+          test -n "$soname_line"
+          ! printf '%s\n' "$soname_line" | grep -F 'Library soname:'
           git -c safe.directory="$PWD" bundle create /home/builder/checkout.bundle HEAD
           cd /home/builder
           runuser -u builder -- git clone --bare checkout.bundle snapshot
           checksum=$(runuser -u builder -- git -C snapshot archive HEAD | b2sum | cut -d' ' -f1)
           # The CI checkout can include changes newer than the published tag.
           sed -i "s|^source=.*|source=(liblhdcv5::git+file:///home/builder/snapshot#commit=$GITHUB_SHA)|;s/^b2sums=.*/b2sums=('$checksum')/" PKGBUILD
-          runuser -u builder -- makepkg --noconfirm
+          runuser -u builder -- env -u LC_ALL -u LC_MESSAGES -u LANGUAGE LANG=ja_JP.UTF-8 makepkg --noconfirm
           runuser -u builder -- namcap PKGBUILD liblhdcv5-[0-9]*.pkg.tar.zst | tee lint.log
           if grep -E ' [EW]: ' lint.log; then exit 1; fi
