@@ -31,7 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux:base-devel
     steps:
-      - run: pacman -Syu --noconfirm --needed git rust namcap
+      - run: |
+          sed -i '/^NoExtract.*\(locale\|i18n\)/d' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git rust namcap
+          pacman -S --noconfirm binutils glibc
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -55,8 +58,12 @@ jobs:
           sed -i 's/^#ja_JP\.UTF-8 /ja_JP.UTF-8 /' /etc/locale.gen
           locale-gen
           soname_line=$(env -u LC_ALL -u LC_MESSAGES -u LANGUAGE LANG=ja_JP.UTF-8 readelf -d /usr/lib/libc.so.6 | grep '(SONAME)')
+          printf '%s\n' "$soname_line"
           test -n "$soname_line"
-          ! printf '%s\n' "$soname_line" | grep -F 'Library soname:'
+          if printf '%s\n' "$soname_line" | grep -Fq 'Library soname:'; then
+            echo "Expected localized readelf output under LANG=ja_JP.UTF-8" >&2
+            exit 1
+          fi
           git -c safe.directory="$PWD" bundle create /home/builder/checkout.bundle HEAD
           cd /home/builder
           runuser -u builder -- git clone --bare checkout.bundle snapshot
